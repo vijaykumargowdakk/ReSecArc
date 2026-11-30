@@ -123,8 +123,12 @@ export function App() {
     const check = () => {
       const hash = location.hash;
       if (!hash.includes('share=')) return;
+      // A link changed or removed while the code or the project loads is not offered any more.
       void import('./model/share').then(({ decodeShare, isShareFragment }) => {
-        if (isShareFragment(hash)) void decodeShare(hash).then(setShared);
+        if (location.hash !== hash || !isShareFragment(hash)) return;
+        void decodeShare(hash).then((result) => {
+          if (location.hash === hash) setShared(result);
+        });
       });
     };
     check();

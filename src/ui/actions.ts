@@ -88,12 +88,12 @@ export function canRestoreTidy(project: Project, siteId: string): boolean {
  * by area, and an overview with stacks gives each stack one slot; both load their code on demand.
  */
 export async function tidyOpenSite(rf: Flow): Promise<void> {
+  // Both layouts load on first use, keeping them out of the startup bundle. The site and level are read
+  // only once they have loaded, so a switch made while they load is the one that gets tidied.
+  const [{ tidyLayout }, { tidy: tidySpecial }] = await Promise.all([import('../model/layout'), import('./canvas/levelView')]);
   const { activeSiteId, activeLevel, project } = useProject.getState();
   const special = activeLevel !== null || !!project.sites.find((s) => s.id === activeSiteId)?.stackedLevels?.length;
-  // The tidy layout loads on first use, keeping it out of the startup bundle.
-  const tidy = special
-    ? (await import('./canvas/levelView')).tidy
-    : await import('../model/layout').then(({ tidyLayout }) => (p: Project, site: string) => tidyLayout(p, site));
+  const tidy = special ? tidySpecial : (p: Project, site: string) => tidyLayout(p, site);
   const before = useProject.getState().project;
   useProject.getState().apply((p) => tidy(p, activeSiteId, activeLevel));
   const after = useProject.getState().project;
