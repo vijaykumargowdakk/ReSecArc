@@ -1,7 +1,6 @@
 import { ReactFlowProvider } from '@xyflow/react';
 import { ListTree, Network, Table2, X } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { decodeShare, isShareFragment } from './model/share';
 import type { Project } from './model/schema';
 import { useAnnouncer } from './store/announcer';
 import { clearAutosave, readAutosave, startAutosave, takeResume, type Snapshot } from './store/autosave';
@@ -120,8 +119,17 @@ export function App() {
 
   // A shared link carries a whole project in its #fragment; offer it rather than replacing work silently.
   useEffect(() => {
+    // The link code loads only when the address has a fragment that might be a share link.
     const check = () => {
-      if (isShareFragment(location.hash)) void decodeShare(location.hash).then(setShared);
+      const hash = location.hash;
+      if (!hash.includes('share=')) return;
+      // A link changed or removed while the code or the project loads is not offered any more.
+      void import('./model/share').then(({ decodeShare, isShareFragment }) => {
+        if (location.hash !== hash || !isShareFragment(hash)) return;
+        void decodeShare(hash).then((result) => {
+          if (location.hash === hash) setShared(result);
+        });
+      });
     };
     check();
     window.addEventListener('hashchange', check);

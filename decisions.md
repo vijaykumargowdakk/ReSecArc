@@ -742,3 +742,13 @@ Also fixed: a flaky tablet browser test ("a palette item dragged with a finger l
 - **Bundle:** startup is 572.0 kB of 575 kB (+1.3 kB). The next feature that needs startup code must move something out first, or ask the owner.
 **Why:** Issue #66, found while fixing #16.
 **User input:** Asked in the Needs You inbox to choose between a minimum width for the active tab (a), one Filter menu (b) or a wrapping bar (c), the owner answered "Do the thing that you recommend to be done". The recommendation was (a) with (b), since (a) alone would push the chips off the bar at 1280 px.
+
+## 2026-11-30 — Room in the startup bundle (#74)
+**Decision:** The startup bundle goes from 572.0 kB to **558.9 kB** of the 575 kB budget, leaving 16.1 kB, by loading three things on demand:
+- **Tidy layout:** `model/layout.ts` loads on first Tidy (`tidyOpenSite` imports it). The palette's `freeSpotInLane`, `rowY` and the lane constants move to the new `model/placement.ts`, which `layout.ts` re-exports so tests and `levelLayout.ts` are unchanged.
+- **IP plan code:** the Networks section of the project panel is now `lazy()`, so `model/ipam.ts` loads with it. The address hooks (`useAddressReport`, `useLinkIssues` and their caches) move from `store/derived.ts` to the new `store/addressing.ts`, used only by panels that already load on demand. `parseVlans`, which forms need, moves to the new `model/vlans.ts`, re-exported from `ipam.ts`.
+- **Share-link decoder:** `model/share.ts` loads only when the address has a `share=` fragment.
+
+The only visible difference is that the Networks section appears a moment after the panel. The suite (269 unit, 99 local browser tests) passes unchanged, including the IPv6 network test and the share-link tests.
+**Why:** At 572 kB almost any startup change would fail the budget, and the device CSV import comes next. The 2026-10-28 rule says to make room by loading on demand rather than raising the budget.
+**User input:** On 2026-11-30 the owner chose all four suggested items: "Make bundle room", "Import devices from CSV", "Another audit round" and "Prepare v0.6.0 release".

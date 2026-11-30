@@ -5,8 +5,9 @@ import { useConduits } from '../../store/derived';
 import { useProject } from '../../store/useProject';
 import { Field, Section, Select, TextInput, Toggle } from '../form';
 import { lazy, Suspense } from 'react';
-import { NetworksSection } from './NetworksSection';
 
+// The IP plan section, and the address code behind it, load just after the panel (issue: bundle room).
+const NetworksSection = lazy(() => import('./NetworksSection').then((m) => ({ default: m.NetworksSection })));
 const CustomFieldsSection = lazy(() => import('./CustomFieldsSection').then((m) => ({ default: m.CustomFieldsSection })));
 const RevisionsSection = lazy(() => import('./RevisionsSection').then((m) => ({ default: m.RevisionsSection })));
 
@@ -101,7 +102,9 @@ export function ProjectPanel() {
         </ul>
       </Section>
 
-      <NetworksSection />
+      <Suspense fallback={null}>
+        <NetworksSection />
+      </Suspense>
 
       <Suspense fallback={null}>
         <CustomFieldsSection />

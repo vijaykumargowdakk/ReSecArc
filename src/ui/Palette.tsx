@@ -2,7 +2,7 @@ import { useReactFlow } from '@xyflow/react';
 import { Boxes, ChevronRight, StickyNote, Trash2 } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
 import { DEVICE_CATALOG, PALETTE_GROUPS } from '../model/catalog';
-import { freeSpotInLane } from '../model/layout';
+import { freeSpotInLane } from '../model/placement';
 import { addDevice, createDevice } from '../model/ops';
 import type { DeviceType } from '../model/schema';
 import { announce } from '../store/announcer';

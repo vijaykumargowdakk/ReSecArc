@@ -8,7 +8,7 @@ import { removeDevice, updateDevice, updateLink } from '../model/ops';
 import { flowLabel, getProtocol } from '../model/protocols';
 import { laneTop, levelLabel, PURDUE_LANES } from '../model/purdue';
 import type { Asset, Device, PurdueLevel } from '../model/schema';
-import { useAddressReport, useLinkIssues } from '../store/derived';
+import { useAddressReport, useLinkIssues } from '../store/addressing';
 import { NO_SELECTION, useProject } from '../store/useProject';
 import { downloadText, slug } from './download';
 import { FieldInput } from './fields';

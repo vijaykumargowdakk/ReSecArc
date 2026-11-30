@@ -25,7 +25,8 @@ import { moveDevicesToSite } from '../../model/structure';
 import { AddressInfo } from './AddressInfo';
 import { Field, IntInput, Section, Select, TextInput, Toggle, VlanInput } from '../form';
 import { IssueList } from './AddressInfo';
-import { useFindingsByItem, useLinkIssues } from '../../store/derived';
+import { useLinkIssues } from '../../store/addressing';
+import { useFindingsByItem } from '../../store/derived';
 import { useSecurity } from '../../store/security';
 
 // A firewall's rule table loads only when a firewall is selected.
