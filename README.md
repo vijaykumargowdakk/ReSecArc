@@ -999,6 +999,14 @@ Anyone who has a link can read the full design, including addresses and firewall
 
 Every table exports to CSV, and devices, links, flows and firewall rules import from the same columns. An exported table can therefore be edited in a spreadsheet and read back.
 
+When devices are imported, **Update devices that already exist on this site** (on by default) makes a re-imported device export update those devices instead of adding them again:
+
+- A row updates the device with the same name on the same site.
+- Columns that are in the file replace the device's values, and an empty cell clears one. Columns that are not in the file are left as they are.
+- Position, links, flows, ports, services and the lock are kept. A new level moves the device into that level's lane.
+- A row can't change a device's type. Such a row is skipped with the reason, as is a name that more than one device on the site shares.
+- The preview says how many devices are new and how many are updated.
+
 ```mermaid
 flowchart TD
     X["CSV file"] --> P["Parse with header row<br/>(papaparse)"]
@@ -1285,11 +1293,11 @@ flowchart TB
     PUSH["Push to main or pull request"] --> J1["Job: ci"]
     PUSH --> J2["Job: e2e"]
     J1 --> A1["Type check · Lint"]
-    A1 --> A2["269 unit tests"]
+    A1 --> A2["272 unit tests"]
     A2 --> A3["Production build"]
     A3 --> A4["Startup bundle within budget"]
     J2 --> B1["Build and serve with vite preview"]
-    B1 --> B2["100 browser tests in Chromium"]
+    B1 --> B2["101 browser tests in Chromium"]
     B2 --> B3["axe accessibility scans<br/>light, dark, high contrast"]
     B3 --> B4["1,000-device benchmark"]
     A4 --> OK(["Green"])
@@ -1419,7 +1427,7 @@ pie showData
 | Browser test file | Covers |
 |-------------------|--------|
 | `e2e/editing.spec.ts` | Palette, undo and redo, connecting from the panel, renaming, sites and stubs, search, notes, tidy layout |
-| `e2e/data.spec.ts` | Save and open, broken files, files over the size limit, autosave restore, saved blocks kept after a reload, share links, IP warnings, an IPv6 network, revisions, CSV import |
+| `e2e/data.spec.ts` | Save and open, broken files, files over the size limit, autosave restore, saved blocks kept after a reload, share links, IP warnings, an IPv6 network, revisions, CSV import, re-importing an edited device export |
 | `e2e/a11y.spec.ts` | axe scans of the diagram, panels, inventory, outline, the More menu with its sections, a pending keyboard connection, dialogs, comparison and the Security panel in each theme |
 | `e2e/fields.spec.ts` | Defining custom fields, tagging one or many devices, filtering by tag, CSV export |
 | `e2e/commands.spec.ts` | Command palette, edit history jumps, the first-run tour (and that its card leaves the lane buttons clear), the empty-site hint |
