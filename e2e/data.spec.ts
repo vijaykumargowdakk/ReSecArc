@@ -101,6 +101,19 @@ test('plans an IPv6 network and matches a device address to it (issue #20)', asy
   await expect(page.locator('.inspector .address-info .issues')).toHaveCount(0);
 });
 
+test('re-importing an edited device export updates the devices (issue #76)', async ({ page }) => {
+  await page.getByRole('tab', { name: 'Inventory' }).click();
+  await page.getByRole('button', { name: 'Import CSV' }).click();
+  const csv = 'name,type,firmware\nFiltration PLC,plc,V7.7\nNew pump PLC,plc,\n';
+  await page.locator('.import-dialog input[type=file]').setInputFiles({ name: 'devices.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await expect(page.getByRole('status')).toContainText('2 devices ready to import (1 new, 1 updated)');
+  await page.getByRole('button', { name: 'Import 2 devices' }).click();
+  await page.getByRole('tab', { name: 'Diagram' }).click();
+  await expect.poll(() => deviceCount(page)).toBe(20);
+  await deviceNode(page, 'Filtration PLC').click();
+  await expect(page.getByLabel('Firmware')).toHaveValue('V7.7');
+});
+
 test('compares the design with a saved revision', async ({ page }) => {
   await clearSelection(page);
   await page.getByLabel('Revision name').first().fill('Baseline');

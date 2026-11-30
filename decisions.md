@@ -752,3 +752,15 @@ Also fixed: a flaky tablet browser test ("a palette item dragged with a finger l
 The only visible difference is that the Networks section appears a moment after the panel. The suite (269 unit, 99 local browser tests) passes unchanged, including the IPv6 network test and the share-link tests.
 **Why:** At 572 kB almost any startup change would fail the budget, and the device CSV import comes next. The 2026-10-28 rule says to make room by loading on demand rather than raising the budget.
 **User input:** On 2026-11-30 the owner chose all four suggested items: "Make bundle room", "Import devices from CSV", "Another audit round" and "Prepare v0.6.0 release".
+
+## 2026-11-30 — Device CSV import can update existing devices (#76)
+**Decision:** The Import devices dialog has a new option, **Update devices that already exist on this site (matched by name)**, on by default. A valid row whose name matches a device on the same site updates that device:
+- **What changes:** kind, level, zone, criticality, the asset fields, notes, tags and custom fields. A column that is in the file replaces the value, and an empty cell clears it. A column that isn't in the file keeps the device's value.
+- **What stays:** position, links, flows, ports, services and the lock. A new level moves the device into that lane with `moveDevice`, keeping its x, and clears its level-tab position.
+- **Skipped rows:** a different type, since an import doesn't change a device's type (a type change would affect services and firewall rules), and a name that several devices on the site share. Both are skipped with the reason.
+- **New rows:** rows that match nothing are added as before. The preview reads "N devices ready to import (A new, U updated)".
+- **Option off:** the old behaviour, every row added.
+
+Unchanged rows still count as "updated" (nothing is compared). The import is one undoable step, as before.
+**Why:** Re-importing an edited device export, the obvious spreadsheet round trip, used to duplicate every device. The suggested feature "Import devices from CSV" turned out to exist already; this was the real gap.
+**User input:** The owner chose "Add 'update existing' (Recommended)".

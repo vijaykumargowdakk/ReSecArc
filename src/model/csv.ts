@@ -2,7 +2,7 @@
 import Papa from 'papaparse';
 import { DEVICE_CATALOG, kindLabel } from './catalog';
 import { isValidDate, parseTags } from './fields';
-import { addDevice, createDevice, emptyAsset } from './ops';
+import { addDevice, createDevice, emptyAsset, moveDevice, updateDevice } from './ops';
 import { addressReport, compareAddresses, type AddressReport } from './ipam';
 import { flowLabel, getProtocol } from './protocols';
 import { laneTop, levelLabel, NODE_WIDTH, PURDUE_LANES } from './purdue';
@@ -174,6 +174,12 @@ export interface ImportRow {
   name: string;
   device: Device | null;
   errors: string[];
+  /** The existing device on the same site with this name, which "update existing" would update. */
+  match: string | null;
+  /** Why the row cannot update its match (a different type, or several devices with the name). */
+  updateError: string | null;
+  /** The file's columns (normalised); an update keeps a device's value for any column not in the file. */
+  columns: ReadonlySet<string>;
 }
 
 export const norm = (s: string) => s.trim().toLowerCase();
@@ -197,6 +203,7 @@ function findLevel(raw: string): PurdueLevel | null {
  */
 export function parseDeviceCsv(project: Project, text: string, defaultSiteId: string): ImportRow[] {
   const parsed = Papa.parse<Record<string, string>>(text.trim(), { header: true, skipEmptyLines: true, transformHeader: norm });
+  const columns: ReadonlySet<string> = new Set(parsed.meta.fields ?? []);
   const zoneByName = new Map(project.zones.map((z) => [norm(z.name), z.id]));
   const siteByName = new Map(project.sites.map((s) => [norm(s.name), s.id]));
   const nextX = new Map<string, number>();
@@ -260,7 +267,14 @@ export function parseDeviceCsv(project: Project, text: string, defaultSiteId: st
     const criticality = norm(get('criticality'));
     if (criticality && !['low', 'medium', 'high'].includes(criticality)) errors.push(`criticality must be low, medium or high`);
 
-    if (errors.length || !type || level === null) return { line: i + 2, name, device: null, errors };
+    if (errors.length || !type || level === null) return { line: i + 2, name, device: null, errors, match: null, updateError: null, columns };
+    // A device with the same name on the same site is the one "update existing" would update (#76).
+    const same = project.devices.filter((d) => d.siteId === siteId && norm(d.label) === norm(name));
+    const match = same.length > 0 ? same[0].id : null;
+    let updateError: string | null = null;
+    if (same.length > 1) updateError = `${same.length} devices on this site are named "${name}"; rename them so the import knows which to update`;
+    else if (match && same[0].type !== type)
+      updateError = `"${name}" is a ${DEVICE_CATALOG[same[0].type].label} in the design, not a ${DEVICE_CATALOG[type].label}; an import cannot change a device's type`;
     const device: Device = {
       ...createDevice(type, slot(siteId, level), { siteId, variant }),
       label: name,
@@ -279,12 +293,65 @@ export function parseDeviceCsv(project: Project, text: string, defaultSiteId: st
       tags: parseTags(get('tags')),
       fields,
     };
-    return { line: i + 2, name, device, errors };
+    return { line: i + 2, name, device, errors, match, updateError, columns };
   });
 }
 
-export function importDevices(project: Project, rows: ImportRow[]): Project {
-  return rows.reduce((p, r) => (r.device ? addDevice(p, r.device) : p), project);
+/** Whether a row is imported, and how, with "update existing devices" on or off. */
+export function deviceRowAction(row: ImportRow, update: boolean): 'add' | 'update' | 'skip' {
+  if (!row.device) return 'skip';
+  if (!update || !row.match) return 'add';
+  return row.updateError ? 'skip' : 'update';
+}
+
+/** The reasons a row is skipped, including the update error when updating existing devices. */
+export function deviceRowErrors(row: ImportRow, update: boolean): string[] {
+  return update && row.device && row.match && row.updateError ? [row.updateError] : row.errors;
+}
+
+/**
+ * Updates `existing` from an imported row: every column present in the file replaces the device's
+ * value (an empty cell clears it), and columns not in the file keep it. Position, links, flows, ports,
+ * services and the lock are kept; a new level moves the device into that level's lane.
+ */
+function updateFromRow(project: Project, existing: Device, row: ImportRow): Project {
+  const d = row.device!;
+  const has = (column: string) => row.columns.has(column);
+  const asset = { ...existing.asset };
+  for (const key of ['vendor', 'model', 'firmware', 'serial', 'ip', 'notes'] as const) if (has(key)) asset[key] = d.asset[key];
+  const fields = { ...existing.fields };
+  for (const def of project.fieldDefs) {
+    if (!has(norm(fieldColumn(def.label)))) continue;
+    if (d.fields[def.id] !== undefined) fields[def.id] = d.fields[def.id];
+    else delete fields[def.id];
+  }
+  const level = has('level') ? d.purdueLevel : existing.purdueLevel;
+  let next = updateDevice(project, existing.id, {
+    variant: has('variant') ? d.variant : existing.variant,
+    zoneId: has('zone') ? d.zoneId : existing.zoneId,
+    criticality: has('criticality') ? d.criticality : existing.criticality,
+    asset,
+    tags: has('tags') ? d.tags : existing.tags,
+    fields,
+  });
+  if (level !== existing.purdueLevel) {
+    next = moveDevice(next, existing.id, { x: existing.position.x, y: laneTop(level) + 37 });
+    next = updateDevice(next, existing.id, { levelPosition: undefined });
+  }
+  return next;
+}
+
+/** Adds the valid rows as new devices, or with `update`, updates the devices they match by name. */
+export function importDevices(project: Project, rows: ImportRow[], update = false): Project {
+  return rows.reduce((p, r) => {
+    const action = deviceRowAction(r, update);
+    if (action === 'add') return addDevice(p, r.device!);
+    if (action === 'update') {
+      const existing = p.devices.find((x) => x.id === r.match);
+      return existing ? updateFromRow(p, existing, r) : p;
+    }
+    return p;
+  }, project);
 }
 
 /** Short description used in tables: "Compact PLC · L1". */

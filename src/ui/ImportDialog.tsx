@@ -1,6 +1,6 @@
 import { Upload, X } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { DEVICE_COLUMNS, importDevices, LINK_COLUMNS, parseDeviceCsv } from '../model/csv';
+import { DEVICE_COLUMNS, deviceRowAction, deviceRowErrors, importDevices, LINK_COLUMNS, parseDeviceCsv, type ImportRow } from '../model/csv';
 import { FLOW_COLUMNS, importFlows, importLinks, importRules, parseFlowCsv, parseLinkCsv, parseRuleCsv, RULE_COLUMNS } from '../model/csvImport';
 import type { Project } from '../model/schema';
 import { useProject } from '../store/useProject';
@@ -12,11 +12,14 @@ interface Row {
   name: string;
   ok: boolean;
   errors: string[];
+  /** Device rows only: whether the row adds a device or updates one. */
+  updates?: boolean;
 }
 
 interface Parsed {
-  rows: Row[];
-  apply: (project: Project, replaceRules: boolean) => Project;
+  /** The rows to show, given the dialog's option (replace rules, or update existing devices). */
+  rows: (option: boolean) => Row[];
+  apply: (project: Project, option: boolean) => Project;
 }
 
 const TEXT: Record<ImportKind, { title: string; noun: string; help: ReactNode }> = {
@@ -68,18 +71,22 @@ const TEXT: Record<ImportKind, { title: string; noun: string; help: ReactNode }>
 function parse(kind: ImportKind, project: Project, text: string, siteId: string): Parsed {
   if (kind === 'devices') {
     const rows = parseDeviceCsv(project, text, siteId);
-    return { rows: rows.map((r) => ({ ...r, ok: r.device !== null })), apply: (p) => importDevices(p, rows) };
+    const show = (r: ImportRow, update: boolean): Row => {
+      const action = deviceRowAction(r, update);
+      return { line: r.line, name: r.name, ok: action !== 'skip', errors: deviceRowErrors(r, update), updates: action === 'update' };
+    };
+    return { rows: (update) => rows.map((r) => show(r, update)), apply: (p, update) => importDevices(p, rows, update) };
   }
   if (kind === 'links') {
-    const rows = parseLinkCsv(project, text);
-    return { rows: rows.map((r) => ({ ...r, ok: r.value !== null })), apply: (p) => importLinks(p, rows) };
+    const rows = parseLinkCsv(project, text).map((r) => ({ ...r, ok: r.value !== null }));
+    return { rows: () => rows, apply: (p) => importLinks(p, rows) };
   }
   if (kind === 'flows') {
-    const rows = parseFlowCsv(project, text);
-    return { rows: rows.map((r) => ({ ...r, ok: r.value !== null })), apply: (p) => importFlows(p, rows) };
+    const rows = parseFlowCsv(project, text).map((r) => ({ ...r, ok: r.value !== null }));
+    return { rows: () => rows, apply: (p) => importFlows(p, rows) };
   }
-  const rows = parseRuleCsv(project, text);
-  return { rows: rows.map((r) => ({ ...r, ok: r.value !== null })), apply: (p, replace) => importRules(p, rows, replace) };
+  const rows = parseRuleCsv(project, text).map((r) => ({ ...r, ok: r.value !== null }));
+  return { rows: () => rows, apply: (p, replace) => importRules(p, rows, replace) };
 }
 
 /** Reads devices, flows or firewall rules from a CSV file, shows which rows are valid, and imports those. */
@@ -92,14 +99,19 @@ export function ImportDialog({ kind, onClose }: { kind: ImportKind; onClose: () 
   const [parsed, setParsed] = useState<Parsed | null>(null);
   const [fileName, setFileName] = useState('');
   const [replaceRules, setReplaceRules] = useState(true);
+  // Re-importing an edited device export should update those devices, not add them again (#76).
+  const [updateDevices, setUpdateDevices] = useState(true);
+  const option = kind === 'devices' ? updateDevices : replaceRules;
   const text = TEXT[kind];
 
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
 
-  const valid = parsed?.rows.filter((r) => r.ok) ?? [];
-  const invalid = parsed?.rows.filter((r) => !r.ok) ?? [];
+  const rows = parsed?.rows(option) ?? [];
+  const valid = rows.filter((r) => r.ok);
+  const invalid = rows.filter((r) => !r.ok);
+  const updating = valid.filter((r) => r.updates).length;
   const plural = (n: number) => `${n} ${text.noun}${n === 1 ? '' : 's'}`;
 
   return (
@@ -136,10 +148,22 @@ export function ImportDialog({ kind, onClose }: { kind: ImportKind; onClose: () 
             <span>Replace the existing rules of each firewall named in the file (otherwise add after them)</span>
           </label>
         )}
+        {kind === 'devices' && (
+          <label className="toggle">
+            <input type="checkbox" checked={updateDevices} onChange={(e) => setUpdateDevices(e.target.checked)} />
+            <span>Update devices that already exist on this site (matched by name) instead of adding them again</span>
+          </label>
+        )}
         {parsed && (
           <>
             <p role="status">
               <strong>{plural(valid.length)}</strong> ready to import
+              {updating > 0 && (
+                <>
+                  {' '}
+                  ({valid.length - updating} new, {updating} updated)
+                </>
+              )}
               {invalid.length > 0 && (
                 <>
                   , <strong className="text-danger">{invalid.length}</strong> row(s) will be skipped:
@@ -168,7 +192,7 @@ export function ImportDialog({ kind, onClose }: { kind: ImportKind; onClose: () 
           className="button button--primary"
           disabled={valid.length === 0}
           onClick={() => {
-            if (parsed) apply((p) => parsed.apply(p, replaceRules));
+            if (parsed) apply((p) => parsed.apply(p, option));
             onClose();
           }}
         >
