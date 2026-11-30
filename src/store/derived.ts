@@ -2,11 +2,10 @@
 // object, so it is computed once per change however many panels read it.
 import { findingsByItem, runChecks, type Finding } from '../model/checks';
 import { deriveConduits, type Conduit } from '../model/conduits';
-import { addressReport, linkIssues, type AddressReport } from '../model/ipam';
 import type { Project } from '../model/schema';
 import { useProject } from './useProject';
 
-function cached<T>(compute: (p: Project) => T): (p: Project) => T {
+export function cached<T>(compute: (p: Project) => T): (p: Project) => T {
   const cache = new WeakMap<Project, T>();
   return (p) => {
     let value = cache.get(p);
@@ -18,19 +17,9 @@ function cached<T>(compute: (p: Project) => T): (p: Project) => T {
   };
 }
 
-export const addressReportOf = cached(addressReport);
 export const conduitsOf = cached(deriveConduits);
-export const linkIssuesOf = cached((p) => linkIssues(p, addressReportOf(p)));
 export const findingsOf = cached(runChecks);
 export const findingsByItemOf = cached((p) => findingsByItem(p, findingsOf(p)));
-
-export function useAddressReport(): AddressReport {
-  return addressReportOf(useProject((s) => s.project));
-}
-
-export function useLinkIssues(): Map<string, string[]> {
-  return linkIssuesOf(useProject((s) => s.project));
-}
 
 export function useConduits(): Conduit[] {
   return conduitsOf(useProject((s) => s.project));

@@ -1,7 +1,7 @@
 // Positions in a level's own tab. A level tab shows one Purdue level of a site with its devices in
 // wrapped rows, grouped by area. Each device keeps its own `levelPosition` there, so arranging a level
 // tab never moves anything in the overview; devices not yet arranged are laid out as a grid.
-import { LAYOUT_GAP, LAYOUT_LEFT, freeSpotInLane, overlapping } from './layout';
+import { LAYOUT_GAP, LAYOUT_LEFT, freeSpotInLane, overlapping } from './placement';
 import { NODE_HEIGHT, NODE_WIDTH } from './purdue';
 import { addDevice, updateDevice } from './ops';
 import type { Area, Device, Project, PurdueLevel } from './schema';

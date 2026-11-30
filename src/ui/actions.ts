@@ -3,7 +3,6 @@
 import type { ReactFlowInstance } from '@xyflow/react';
 import { create } from 'zustand';
 import { fileTooLarge, parseProjectText, serializeProject } from '../model/fileFormat';
-import { tidyLayout } from '../model/layout';
 import { addNote, createNote } from '../model/notes';
 import { countRuleReferences, removeDevice } from '../model/ops';
 import type { Project, PurdueLevel } from '../model/schema';
@@ -91,7 +90,10 @@ export function canRestoreTidy(project: Project, siteId: string): boolean {
 export async function tidyOpenSite(rf: Flow): Promise<void> {
   const { activeSiteId, activeLevel, project } = useProject.getState();
   const special = activeLevel !== null || !!project.sites.find((s) => s.id === activeSiteId)?.stackedLevels?.length;
-  const tidy = special ? (await import('./canvas/levelView')).tidy : (p: Project, site: string) => tidyLayout(p, site);
+  // The tidy layout loads on first use, keeping it out of the startup bundle.
+  const tidy = special
+    ? (await import('./canvas/levelView')).tidy
+    : await import('../model/layout').then(({ tidyLayout }) => (p: Project, site: string) => tidyLayout(p, site));
   const before = useProject.getState().project;
   useProject.getState().apply((p) => tidy(p, activeSiteId, activeLevel));
   const after = useProject.getState().project;

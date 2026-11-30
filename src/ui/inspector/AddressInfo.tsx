@@ -1,6 +1,6 @@
 import { TriangleAlert } from 'lucide-react';
 import type { Device } from '../../model/schema';
-import { useAddressReport } from '../../store/derived';
+import { useAddressReport } from '../../store/addressing';
 import { useProject } from '../../store/useProject';
 
 export function IssueList({ issues }: { issues: string[] }) {

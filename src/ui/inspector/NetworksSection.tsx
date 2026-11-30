@@ -2,7 +2,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useMemo } from 'react';
 import { addNetwork, createNetwork, networkSummaries, removeNetwork, suggestCidr, updateNetwork } from '../../model/ipam';
 import type { Network } from '../../model/schema';
-import { useAddressReport } from '../../store/derived';
+import { useAddressReport } from '../../store/addressing';
 import { useProject } from '../../store/useProject';
 import { Field, IntInput, Section, Select, TextInput } from '../form';
 import { IssueList } from './AddressInfo';

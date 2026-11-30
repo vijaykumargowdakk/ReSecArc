@@ -3,6 +3,8 @@
 import { newId } from './ops';
 import type { Device, Network, Project } from './schema';
 
+export { parseVlans } from './vlans';
+
 export type IpFamily = 4 | 6;
 
 /** An IPv4 or IPv6 address as an unsigned integer (32 or 128 bits). */
@@ -303,18 +305,6 @@ export function linkIssues(project: Project, report: AddressReport = addressRepo
     if (found.length) issues.set(link.id, found);
   }
   return issues;
-}
-
-/** Parses "10, 20 30-32" into sorted, distinct VLAN ids; returns null if any part is invalid. */
-export function parseVlans(text: string): number[] | null {
-  const out = new Set<number>();
-  for (const part of text.split(/[\s,;]+/).filter(Boolean)) {
-    const range = /^(\d+)-(\d+)$/.exec(part);
-    const [lo, hi] = range ? [Number(range[1]), Number(range[2])] : [Number(part), Number(part)];
-    if (!Number.isInteger(lo) || !Number.isInteger(hi) || lo < 1 || hi > 4094 || lo > hi || hi - lo > 4093) return null;
-    for (let v = lo; v <= hi; v++) out.add(v);
-  }
-  return out.size > 200 ? null : [...out].sort((a, b) => a - b);
 }
 
 /** Sort key for addresses: IPv4 in numeric order, then IPv6, then anything that is not an address. */

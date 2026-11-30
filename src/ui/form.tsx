@@ -1,6 +1,6 @@
 import { ChevronRight } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
-import { parseVlans } from '../model/ipam';
+import { parseVlans } from '../model/vlans';
 import { sectionKey, usePrefs } from '../store/prefs';
 
 /**
