@@ -801,3 +801,12 @@ Changes made for this release:
 - Dependabot's #82 duplicates #84 for the app, and should close itself once #84 is on `main`.
 **Why:** It keeps the toolchain current and clears the second critical alert (in `video/`).
 **User input:** "Merge #81 (video)" and "Merge #79 (11 updates)".
+
+## 2026-12-01 — Dependency and security upkeep once a month, in one PR
+**Decision:** Feature and fix work keeps shipping as several PRs whenever there is work. Dependency updates and security advisories are handled once a month, in **one** PR:
+- **Scheduled task:** "ReSecArc monthly dependency and security review" (new session each run, phone notification) runs on the 2nd of each month at 10:17 IST. That is the day after Dependabot's monthly grouped PRs open on the 1st.
+- **What it does:** it runs `npm audit` on the app and `video/`, folds every open Dependabot PR plus fixes for any advisories into one branch, and runs `npm run ci` and the full browser suite. It then opens one PR, "Monthly dependency and security review YYYY-MM", merges it when `ci` and `e2e` are green, and closes the Dependabot PRs it replaced. Semver-major upgrades of react, typescript, eslint and vite stay out; they get their own issues.
+- **Rules:** CLAUDE.md "Working rules" records this. Between runs, Dependabot PRs wait for the review unless the owner asks, or a critical advisory affects code shipped to users.
+- **Owner setting:** "Dependabot security updates" should be turned off in the repository settings, so mid-month security PRs stop. This session can't change that setting (the API is blocked here), so it's in the Owner to-do. Until then, the review folds in any security PRs Dependabot opens. Dependabot's version-update schedule (monthly, grouped minor/patch, majors ignored) stays as it is.
+**Why:** On 2026-12-01 Dependabot opened three PRs in a day (#79, #81, #82). The owner wants this upkeep batched, while feature work keeps its pace.
+**User input:** "Whenever I like to continue whatever I am doing right now. But for security review, you can do that one PR per month. But for this one, you do currently as we are doing, shipping multiple PRs." The owner then chose "Monthly review task (Recommended)".

@@ -24,6 +24,7 @@ When the owner asks "what do I have to run", give them this list, brought up to 
 2. **Check on the live site** (from issue #36): after one visit, go offline, reload, and open a saved project.
 3. **Check the draw.io export** opens correctly in app.diagrams.net (flows beside their links, #21).
 4. #37 (TypeScript 7) waits for typescript-eslint.
+5. **Turn off "Dependabot security updates"** (GitHub → Settings → Advanced Security), so security fixes arrive in the monthly review PR rather than as separate PRs during the month. Keep Dependabot alerts on. A cloud session can't change this setting.
 
 Done on 2026-11-26: #36 React 19 (PR #62), #20 IPv6 (PR #65), #16 toolbar More menu (PR #67). Find-and-fix continues; open issues are listed on GitHub.
 
