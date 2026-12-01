@@ -801,3 +801,17 @@ Changes made for this release:
 - Dependabot's #82 duplicates #84 for the app, and should close itself once #84 is on `main`.
 **Why:** It keeps the toolchain current and clears the second critical alert (in `video/`).
 **User input:** "Merge #81 (video)" and "Merge #79 (11 updates)".
+
+## 2026-12-01 — Dependency and security upkeep once a month, in one PR
+**Decision:** Feature and fix work keeps shipping as several PRs whenever there is work. Dependency updates and security advisories are handled once a month, in **one** PR:
+- **Scheduled task:** "ReSecArc monthly dependency and security review" (new session each run, phone notification) runs on the 2nd of each month at 10:17 IST. That is the day after Dependabot's monthly grouped PRs open on the 1st.
+- **What it does:** it runs `npm audit` on the app and `video/`, folds every open Dependabot PR plus fixes for any advisories into one branch, and runs `npm run ci` and the full browser suite. It then opens one PR, "Monthly dependency and security review YYYY-MM", merges it when `ci` and `e2e` are green, under the owner's standing approval now written into the CLAUDE.md Git rule, and closes the Dependabot PRs it replaced. Semver-major upgrades of react, typescript, eslint and vite stay out; they get their own issues.
+- **Rules:** CLAUDE.md "Working rules" records this. Between runs, Dependabot PRs wait for the review unless the owner asks, or a critical advisory affects code shipped to users.
+- **Owner setting:** "Dependabot security updates" should be turned off in the repository settings, so mid-month security PRs stop. This session can't change that setting (the API is blocked here), so it's in the Owner to-do. Until then, the review folds in any security PRs Dependabot opens. Dependabot's version-update schedule (monthly, grouped minor/patch, majors ignored) stays as it is.
+**Why:** On 2026-12-01 Dependabot opened three PRs in a day (#79, #81, #82). The owner wants this upkeep batched, while feature work keeps its pace.
+**User input:** "Whenever I like to continue whatever I am doing right now. But for security review, you can do that one PR per month. But for this one, you do currently as we are doing, shipping multiple PRs." The owner then chose "Monthly review task (Recommended)".
+
+## 2026-12-01 — CLAUDE.md Git rule records the standing merge approval
+**Decision:** The CLAUDE.md Git rule used to say a PR is merged only when "the owner says so". It now records the owner's standing approval to merge PRs a session opens, once `ci` and `e2e` are green and the PR follows agreed plans and decisions. These still wait for the owner's go-ahead: version PRs (docs/RELEASING.md), changes of direction or design choices not yet agreed, and PRs opened by others (for example Dependabot). The monthly dependency and security review merges under this approval.
+**Why:** Copilot's review of #85 pointed out that the monthly review's automatic merge contradicted the old wording. The wording lagged behind what the owner had already approved.
+**User input:** 2026-11-26: "Yes, merge when green". 2026-11-30: "don't forget to merge any PRs that you create, which can be merged which won't affect our upcoming future plans or previously decided things or preferences". 2026-12-01: the monthly review task, which merges its PR when green.
