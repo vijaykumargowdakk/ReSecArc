@@ -783,3 +783,8 @@ Changes made for this release:
 - The tags come from the owner's clone: v0.5.1, then v0.5.2 (not Latest, if v0.6.0 follows straight after), then v0.6.0 as Latest.
 **Why:** The owner chose "Prepare v0.6.0 release" on 2026-11-30.
 **User input:** "Prepare v0.6.0 release" (with the other three suggested items).
+
+## 2026-12-01 — v0.6.0 notes approved; version PR #78 merged
+**Decision:** The owner approved the v0.6.0 release notes, after the Copilot wording fixes (1280 px fit, the steadied test, the status date). The version PR #78 was merged once `ci` and `e2e` were green, as merge commit `5cce703`. The Vercel preview had failed only because of the free plan's daily deployment limit. The Owner to-do in PROJECT_STATUS.md now names `5cce703` as the v0.6.0 tag target. The order is unchanged: v0.5.1 (`cba6f54`), v0.5.2 (`056b3c0`, not Latest), then v0.6.0 (`5cce703`) as Latest, all from the owner's clone.
+**Why:** docs/RELEASING.md: the owner approves the notes and says when to merge the version PR.
+**User input:** Answered "Yes" in the Needs You inbox to "Approve the v0.6.0 release notes and merge version PR #78?".

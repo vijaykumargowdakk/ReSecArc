@@ -20,7 +20,7 @@ When the owner asks "what do I have to run", give them this list, brought up to 
    gh release list
    ```
    Afterwards a session records it: decisions.md, this file, and the "Released so far" table in `docs/RELEASING.md`.
-   **Then v0.6.0 "IPv6 and a tidier workspace"** once its version PR is merged and its notes (`docs/release-notes/v0.6.0.md`) are approved: tag the version PR's merge commit, `git tag -a v0.6.0 <merge-sha> -m "ReSecArc v0.6.0 - IPv6 and a tidier workspace"`, push it, and `gh release create v0.6.0 --verify-tag --latest --discussion-category "Announcements" --title "ReSecArc v0.6.0 — IPv6 and a tidier workspace" --notes-file docs/release-notes/v0.6.0.md`. In that case publish v0.5.2 with `--latest=false`.
+   **Then v0.6.0 "IPv6 and a tidier workspace"**: the notes (`docs/release-notes/v0.6.0.md`) are approved and its version PR #78 is merged as `5cce703`. Tag that merge commit: `git tag -a v0.6.0 5cce703 -m "ReSecArc v0.6.0 - IPv6 and a tidier workspace"`, push it, and `gh release create v0.6.0 --verify-tag --latest --discussion-category "Announcements" --title "ReSecArc v0.6.0 — IPv6 and a tidier workspace" --notes-file docs/release-notes/v0.6.0.md`. In that case publish v0.5.2 with `--latest=false`.
 2. **Check on the live site** (from issue #36): after one visit, go offline, reload, and open a saved project.
 3. **Check the draw.io export** opens correctly in app.diagrams.net (flows beside their links, #21).
 4. #37 (TypeScript 7) waits for typescript-eslint.
