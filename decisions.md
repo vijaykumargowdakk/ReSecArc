@@ -793,3 +793,11 @@ Changes made for this release:
 **Decision:** `npm audit fix` moves `cross-spawn` from 7.0.6 to 7.1.2. This is GHSA-ghv9-86vm-4v8m, a critical command-injection bug on Windows when spawning batch files. The package comes in only through eslint (a dev dependency), whose `^7.0.6` range allows 7.1.2, so only the lockfile changes. `npm audit` now reports 0 vulnerabilities. Dependabot's grouped PR #79 doesn't include this. The PROJECT_STATUS.md date moves to 2026-12-01, as Copilot asked on #80.
 **Why:** GitHub flagged 2 critical alerts on the default branch when #80 was pushed. Nothing shipped to users is affected, but contributors run eslint.
 **User input:** The owner's standing request: find and fix issues, and merge PRs that fit the agreed direction once green.
+
+## 2026-12-01 — Dependabot PRs #79 and #81 merged
+**Decision:** With the owner's go-ahead, merged Dependabot's grouped minor and patch updates (#79; 11 packages: React Flow 12.12.1, Vite 8.4, Vitest 5.1.2, ESLint 10.16, Playwright 1.65.1, zustand 5.1, lucide-react 1.82 and others) and the `cross-spawn` 7.1.2 security bump for the separate `video/` project (#81). Both had green `ci` and `e2e`. After them:
+- `npm run ci` and all 100 local browser tests pass.
+- Vite 8.4 bundles the startup code into one file, now 562.0 kB of the 575 kB budget (558.9 kB before, in 11 files), so 13 kB is left.
+- Dependabot's #82 duplicates #84 for the app, and should close itself once #84 is on `main`.
+**Why:** It keeps the toolchain current and clears the second critical alert (in `video/`).
+**User input:** "Merge #81 (video)" and "Merge #79 (11 updates)".
