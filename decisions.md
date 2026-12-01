@@ -764,3 +764,22 @@ The only visible difference is that the Networks section appears a moment after 
 Unchanged rows still count as "updated" (nothing is compared). The import is one undoable step, as before.
 **Why:** Re-importing an edited device export, the obvious spreadsheet round trip, used to duplicate every device. The suggested feature "Import devices from CSV" turned out to exist already; this was the real gap.
 **User input:** The owner chose "Add 'update existing' (Recommended)".
+
+## 2026-11-30 — Prepare v0.6.0 "IPv6 and a tidier workspace"
+**Decision:** Version 0.6.0, a minor release, because IPv6 in the IP plan and updating devices on CSV import are new features. It covers what was merged after v0.5.2 (`056b3c0`):
+- IPv6 (#20, PR #65);
+- the toolbar More menu (#16, PR #67);
+- menus closing on Escape and outside clicks (#69, PR #70);
+- the history contrast fix and steadier browser tests (#71, PR #72);
+- the canvas bar (#66, PR #73);
+- bundle room (#74, PR #75);
+- device CSV import updating existing devices (#76, PR #77);
+- plus the records and CLAUDE.md rule PRs #64 and #68.
+
+Changes made for this release:
+- `package.json` is 0.6.0, and the README timeline gets `v0.6 IPv6 and a tidier workspace`.
+- The notes are in `docs/release-notes/v0.6.0.md`. They were checked against `main` at `0821121`: 272 unit and 101 browser tests, and a startup bundle of 558.9 kB.
+- The owner approves the notes and says when to merge the version PR, as docs/RELEASING.md asks.
+- The tags come from the owner's clone: v0.5.1, then v0.5.2 (not Latest, if v0.6.0 follows straight after), then v0.6.0 as Latest.
+**Why:** The owner chose "Prepare v0.6.0 release" on 2026-11-30.
+**User input:** "Prepare v0.6.0 release" (with the other three suggested items).
