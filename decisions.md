@@ -788,3 +788,8 @@ Changes made for this release:
 **Decision:** The owner approved the v0.6.0 release notes, after the Copilot wording fixes (1280 px fit, the steadied test, the status date). The version PR #78 was merged once `ci` and `e2e` were green, as merge commit `5cce703`. The Vercel preview had failed only because of the free plan's daily deployment limit. The Owner to-do in PROJECT_STATUS.md now names `5cce703` as the v0.6.0 tag target. The order is unchanged: v0.5.1 (`cba6f54`), v0.5.2 (`056b3c0`, not Latest), then v0.6.0 (`5cce703`) as Latest, all from the owner's clone.
 **Why:** docs/RELEASING.md: the owner approves the notes and says when to merge the version PR.
 **User input:** Answered "Yes" in the Needs You inbox to "Approve the v0.6.0 release notes and merge version PR #78?".
+
+## 2026-12-01 — cross-spawn critical advisory cleared (#83)
+**Decision:** `npm audit fix` moves `cross-spawn` from 7.0.6 to 7.1.2. This is GHSA-ghv9-86vm-4v8m, a critical command-injection bug on Windows when spawning batch files. The package comes in only through eslint (a dev dependency), whose `^7.0.6` range allows 7.1.2, so only the lockfile changes. `npm audit` now reports 0 vulnerabilities. Dependabot's grouped PR #79 doesn't include this. The PROJECT_STATUS.md date moves to 2026-12-01, as Copilot asked on #80.
+**Why:** GitHub flagged 2 critical alerts on the default branch when #80 was pushed. Nothing shipped to users is affected, but contributors run eslint.
+**User input:** The owner's standing request: find and fix issues, and merge PRs that fit the agreed direction once green.
